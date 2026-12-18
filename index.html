@@ -268,19 +268,24 @@
       justify-content: space-between;
       padding: max(1.1rem, env(safe-area-inset-top)) clamp(1.25rem, 4vw, 3.25rem) max(1.35rem, env(safe-area-inset-bottom));
       overflow: hidden;
-      transition: opacity 720ms var(--sc-ease-expo), transform 820ms var(--sc-ease-expo), visibility 820ms ease;
+      transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 1150ms;
     }
 
     .intro-stage.is-zooming {
       opacity: 0;
-      transform: scale(1.14);
+      transform: scale(1.04);
       visibility: hidden;
       pointer-events: none;
     }
 
     .intro-stage.is-zooming .intro-emblem-wrap {
-      transform: scale(4.4);
+      transform: scale(1.55);
       opacity: 0;
+    }
+
+    .intro-stage.is-zooming .intro-enter-cta {
+      opacity: 0;
+      transition: opacity 320ms ease;
     }
 
     /* Full blackout breath before torch awakens */
@@ -934,7 +939,8 @@
       gap: 1.45rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 420ms var(--sc-ease-expo), transform 780ms var(--sc-ease-expo);
+      transform-origin: 50% 46%;
+      transition: opacity 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 1150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .intro-stage.is-emblem-phase .intro-emblem-wrap {
@@ -2150,6 +2156,16 @@
       background: var(--sc-surface-2);
     }
 
+    [data-theme="light"] .init-card {
+      background: linear-gradient(145deg, #FCFBF6 0%, #F6F1E5 100%);
+      border: 1px solid rgba(130, 90, 18, 0.13);
+    }
+
+    [data-theme="light"] .init-card--flagship {
+      background: linear-gradient(145deg, #FAF6EC 0%, #F1E9D6 100%);
+      border-color: rgba(130, 90, 18, 0.22);
+    }
+
     .init-card__top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
 
     .init-card__emblem-wrap {
@@ -2189,8 +2205,9 @@
     }
 
     [data-theme="light"] .init-card__emblem {
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 22px -12px rgba(20, 20, 24, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: linear-gradient(145deg, #4C443C 0%, #37312B 100%);
+      border-color: rgba(130, 90, 18, 0.32);
+      box-shadow: 0 8px 18px -10px rgba(35, 27, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     [data-theme="light"] .init-card__emblem img.logo-white-to-color {
@@ -2211,7 +2228,7 @@
     [data-theme="light"] .init-svg .svg-p-fill { fill: #FFFFFF; }
     [data-theme="light"] .init-svg .svg-s-fill { fill: #FFD166; opacity: 1; }
     [data-theme="light"] .init-svg .svg-p-stroke { stroke: #FFFFFF; }
-    [data-theme="light"] .init-svg .svg-s-stroke { stroke: #38BDF8; opacity: 1; }
+    [data-theme="light"] .init-svg .svg-s-stroke { stroke: #E2B857; opacity: 1; }
 
     @media (hover: hover) and (pointer: fine) {
       .init-card:hover {
@@ -2222,45 +2239,54 @@
         filter: none;
         transform: scale(1.03);
       }
+      [data-theme="light"] .init-card:hover .init-card__emblem {
+        border-color: rgba(226, 184, 87, 0.55);
+        box-shadow: 0 12px 24px -10px rgba(35, 27, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
       [data-theme="light"] .init-card:hover .init-card__emblem img.logo-white-to-color {
-        filter: none;
-        transform: scale(1.04);
+        filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.24)) contrast(1.06);
+        transform: scale(1.08);
       }
       .init-card:hover .init-card__emblem img.logo-white-pop {
         filter: brightness(0) invert(1) contrast(1.08);
         transform: scale(1.04);
       }
       [data-theme="light"] .init-card:hover .init-card__emblem img.logo-white-pop {
-        filter: brightness(0) invert(1) contrast(1.08);
-        transform: scale(1.04);
+        filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(255, 255, 255, 0.35)) contrast(1.08);
+        transform: scale(1.08);
       }
       .init-card:hover .init-svg .svg-p-fill { fill: var(--sc-accent-bright); }
       .init-card:hover .init-svg .svg-s-fill { fill: #FFD166; opacity: 1; }
       .init-card:hover .init-svg .svg-p-stroke { stroke: var(--sc-accent-bright); }
       .init-card:hover .init-svg .svg-s-stroke { stroke: #38BDF8; opacity: 1; }
-      [data-theme="light"] .init-card:hover .init-svg .svg-p-fill { fill: #FFB088; }
-      [data-theme="light"] .init-card:hover .init-svg .svg-p-stroke { stroke: #FFB088; }
+      [data-theme="light"] .init-card:hover .init-svg {
+        transform: scale(1.08);
+        filter: drop-shadow(0 2px 8px rgba(226, 184, 87, 0.3));
+      }
+      [data-theme="light"] .init-card:hover .init-svg .svg-p-fill { fill: #FFFDF8; }
+      [data-theme="light"] .init-card:hover .init-svg .svg-p-stroke { stroke: #FFFDF8; }
     }
 
     .init-card.is-popped { background: var(--sc-surface-2); }
     .init-card.is-popped .init-card__emblem img.logo-white-to-color { filter: none; }
     [data-theme="light"] .init-card.is-popped .init-card__emblem img.logo-white-to-color {
-      filter: none;
+      filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.24));
+      transform: scale(1.08);
     }
     .init-card.is-popped .init-card__emblem img.logo-white-pop {
       filter: brightness(0) invert(1) contrast(1.08);
       transform: scale(1.04);
     }
     [data-theme="light"] .init-card.is-popped .init-card__emblem img.logo-white-pop {
-      filter: brightness(0) invert(1) contrast(1.08);
-      transform: scale(1.04);
+      filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(255, 255, 255, 0.35)) contrast(1.08);
+      transform: scale(1.08);
     }
     .init-card.is-popped .init-svg .svg-p-fill { fill: var(--sc-accent-bright); }
     .init-card.is-popped .init-svg .svg-s-fill { fill: #FFD166; opacity: 1; }
     .init-card.is-popped .init-svg .svg-p-stroke { stroke: var(--sc-accent-bright); }
     .init-card.is-popped .init-svg .svg-s-stroke { stroke: #38BDF8; opacity: 1; }
-    [data-theme="light"] .init-card.is-popped .init-svg .svg-p-fill { fill: #FFB088; }
-    [data-theme="light"] .init-card.is-popped .init-svg .svg-p-stroke { stroke: #FFB088; }
+    [data-theme="light"] .init-card.is-popped .init-svg .svg-p-fill { fill: #FFFDF8; }
+    [data-theme="light"] .init-card.is-popped .init-svg .svg-p-stroke { stroke: #FFFDF8; }
 
     .init-card__badge {
       font-family: var(--sc-font-mono);
@@ -2362,15 +2388,15 @@
     }
 
     [data-theme="light"] .partner-chip {
-      background: linear-gradient(145deg, rgba(50, 50, 55, 0.96) 0%, rgba(36, 36, 41, 0.92) 100%);
-      border-color: rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, #4C443C 0%, #37312B 100%);
+      border-color: rgba(130, 90, 18, 0.32);
       box-shadow:
-        0 12px 26px -14px rgba(20, 20, 24, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 10px 24px -14px rgba(35, 27, 18, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     [data-theme="light"] .partner-chip::before {
-      background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%);
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0%, transparent 48%);
     }
 
     .partner-chip::before {
@@ -2409,23 +2435,24 @@
           inset 0 1px 0 rgba(255, 255, 255, 0.34);
       }
       [data-theme="light"] .partner-chip:hover {
-        border-color: rgba(255, 255, 255, 0.28);
+        transform: translateY(-4px) scale(1.07);
+        border-color: rgba(226, 184, 87, 0.55);
         box-shadow:
-          0 16px 32px -12px rgba(20, 20, 24, 0.42),
-          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+          0 16px 32px -12px rgba(35, 27, 18, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
       }
       .partner-chip:hover img { filter: none; }
       [data-theme="light"] .partner-chip:hover img:not(.logo-white-pop) {
-        filter: none;
-        transform: scale(1.08);
+        filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.28)) contrast(1.06);
+        transform: scale(1.09);
       }
       .partner-chip:hover img.logo-white-pop {
         filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
         transform: scale(1.08);
       }
       [data-theme="light"] .partner-chip:hover img.logo-white-pop {
-        filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
-        transform: scale(1.08);
+        filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.5));
+        transform: scale(1.09);
       }
     }
 
@@ -2457,17 +2484,29 @@
     }
 
     [data-theme="light"] .rmsoee-section {
-      --rmsoee-card-bg: linear-gradient(145deg, #2B2A30 0%, #1B1A20 100%);
-      --rmsoee-card-border: rgba(226, 184, 87, 0.24);
-      --rmsoee-card-title: #E8CD82;
-      --rmsoee-card-sub: #D6CEC2;
-      --rmsoee-card-quote: #FAF8F3;
-      --rmsoee-card-mark: #E2B857;
-      --rmsoee-avatar-bg: radial-gradient(circle, #383740 0%, #1B1A20 100%);
-      --rmsoee-avatar-border: rgba(226, 184, 87, 0.58);
-      --rmsoee-tag-bg: rgba(255, 255, 255, 0.08);
-      --rmsoee-tag-border: rgba(226, 184, 87, 0.28);
-      --rmsoee-tag-ink: #F5EFE4;
+      --rmsoee-card-bg: linear-gradient(145deg, #FAF7F0 0%, #F2ECE0 100%);
+      --rmsoee-card-border: rgba(130, 90, 18, 0.16);
+      --rmsoee-card-title: #825A12;
+      --rmsoee-card-sub: #4F453B;
+      --rmsoee-card-quote: #1F1914;
+      --rmsoee-card-mark: #B88624;
+      --rmsoee-avatar-bg: radial-gradient(circle, #FFFFFF 0%, #F2ECE0 100%);
+      --rmsoee-avatar-border: rgba(130, 90, 18, 0.32);
+      --rmsoee-tag-bg: rgba(130, 90, 18, 0.08);
+      --rmsoee-tag-border: rgba(130, 90, 18, 0.22);
+      --rmsoee-tag-ink: #4F453B;
+    }
+
+    [data-theme="light"] .rmsoee-carousel-card {
+      box-shadow: 0 18px 40px -18px rgba(35, 27, 18, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    [data-theme="light"] .rmsoee-slide__avatar {
+      box-shadow: 0 10px 22px -8px rgba(35, 27, 18, 0.14);
+    }
+
+    [data-theme="light"] .rmsoee-slide__num {
+      box-shadow: 0 4px 10px rgba(35, 27, 18, 0.16);
     }
 
     .rmsoee-section__grid {
@@ -4337,7 +4376,7 @@
       }
 
       function tickBgCanvas(now) {
-        if (closed && stage.classList.contains('is-zooming') && now - closeTime > 850) {
+        if (closed && stage.classList.contains('is-zooming') && now - closeTime > 1250) {
           bgRafId = 0;
           return;
         }
@@ -4403,7 +4442,7 @@
         stage.classList.add('is-zooming');
         document.body.classList.remove('is-intro-locked');
         stage.setAttribute('aria-hidden', 'true');
-        setTimeout(() => { if (bgRafId) cancelAnimationFrame(bgRafId); }, 900);
+        setTimeout(() => { if (bgRafId) cancelAnimationFrame(bgRafId); }, 1250);
       }
 
       skipBtn.addEventListener('click', enterMainSite);
@@ -4461,7 +4500,11 @@
         emblemPtr.down = false;
       }, { passive: true });
 
+      const preloadedMarkImg = new Image();
+      preloadedMarkImg.src = 'assets/ecell-mark.png';
+
       function buildCornerEmblem() {
+        if (bgMode === 'glow' || closed) return;
         emblemGen += 1;
         const myGen = emblemGen;
         bgMode = 'glow';
@@ -4478,8 +4521,7 @@
         const ctx = pixelCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const markImg = new Image();
-        markImg.onload = () => {
+        const startRender = (markImg) => {
           if (myGen !== emblemGen || closed) return;
           const grid = 78;
           const off = document.createElement('canvas');
@@ -4517,21 +4559,21 @@
                 pixels.push({
                   sx, sy, cpx: midX, cpy: midY, tx, ty,
                   ox: 0, oy: 0, vx: 0, vy: 0,
-                  delay: Math.min(0.32, Math.random() * 0.32),
+                  delay: Math.min(0.24, Math.random() * 0.24),
                   phase: Math.random() * Math.PI * 2
                 });
               }
             }
           }
 
-          const buildDur = 2850;
+          const buildDur = 1400;
           const t0 = performance.now();
           let prevT = t0;
           let ready = false;
           const interactRadius = vw < 640 ? 68 : 94;
 
           function drawPixels(now) {
-            if (myGen !== emblemGen || (closed && now - closeTime > 850)) return;
+            if (myGen !== emblemGen || (closed && now - closeTime > 1250)) return;
             const pdt = Math.min(0.045, Math.max(0.001, (now - prevT) / 1000));
             prevT = now;
             const raw = reducedMotion ? 1 : Math.min(1, (now - t0) / buildDur);
@@ -4543,7 +4585,7 @@
 
             for (let i = 0; i < pixels.length; i++) {
               const px = pixels[i];
-              const lt = raw >= 1 ? 1 : Math.max(0, Math.min(1, (raw - px.delay) / 0.56));
+              const lt = raw >= 1 ? 1 : Math.max(0, Math.min(1, (raw - px.delay) / 0.65));
               const e = lt >= 1 ? 1 : 1 - Math.pow(1 - lt, 3);
               const inv = 1 - e;
               const baseX = inv * inv * px.sx + 2 * inv * e * px.cpx + e * e * px.tx;
@@ -4597,17 +4639,22 @@
               ctx.fillRect(drawX, drawY, s, s);
             }
 
-            if (raw >= 0.84 && !ready) {
+            if (raw >= 0.72 && !ready) {
               ready = true;
               stage.classList.add('is-ready');
             }
-            if (!closed && myGen === emblemGen) {
+            if (myGen === emblemGen && !(closed && now - closeTime > 1250)) {
               requestAnimationFrame(drawPixels);
             }
           }
           requestAnimationFrame(drawPixels);
         };
-        markImg.src = 'assets/ecell-mark.png';
+
+        if (preloadedMarkImg.complete && preloadedMarkImg.naturalWidth > 0) {
+          startRender(preloadedMarkImg);
+        } else {
+          preloadedMarkImg.addEventListener('load', () => startRender(preloadedMarkImg), { once: true });
+        }
       }
 
       if (reducedMotion) {
@@ -4619,7 +4666,7 @@
       // Faster (~1s quicker: 10.0s draw) interactive scrubbable timeline (wheel + drag + click milestones)
       const blackoutMs = 450;
       const drawDur = 10000;
-      const holdEndMs = 950;
+      const holdEndMs = 240;
       const startTime = performance.now();
       let torchAwake = false;
       let camX = 0;
@@ -4691,7 +4738,13 @@
           if (delta < 0) rewindToTimeline(0.92 + delta * 0.0005);
           return;
         }
-        targetP = Math.max(0, Math.min(1, targetP + delta * 0.00055));
+        targetP = Math.max(0, Math.min(1, targetP + delta * 0.00065));
+        if (targetP >= 0.995 && delta > 0) {
+          scrubPauseUntil = 0;
+          if (smoothP >= 0.96) {
+            buildCornerEmblem();
+          }
+        }
       }, { passive: false });
 
       // Pointer / touch horizontal drag scrubbing on timeline track
@@ -4789,7 +4842,7 @@
           card.classList.toggle('is-lit', i === activeIdx);
         });
 
-        if (targetP >= 0.998 && p >= 0.994 && !isDragging && now >= scrubPauseUntil) {
+        if (targetP >= 0.995 && p >= 0.985 && !isDragging) {
           endHoldAccum += dt * 1000;
         } else {
           endHoldAccum = 0;

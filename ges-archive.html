@@ -1340,10 +1340,6 @@
 
       <div class="archive-toolbar">
         <span id="edition-count">3 EDITIONS</span>
-        <div class="archive-controls">
-          <input type="search" id="edition-search" placeholder="Search by year..." aria-label="Search editions">
-          <span class="search-symbol" aria-hidden="true">&#8981;</span>
-        </div>
       </div>
 
       <div class="edition-grid" id="edition-grid"></div>
@@ -1541,22 +1537,11 @@
 
     const editionGrid = document.getElementById("edition-grid");
     const editionCount = document.getElementById("edition-count");
-    const searchInput = document.getElementById("edition-search");
 
-    function renderEditions(searchTerm = "") {
-      const q = searchTerm.toLowerCase();
-      const filtered = editions.filter(ed =>
-        ed.year.toLowerCase().includes(q) || ed.theme.toLowerCase().includes(q)
-      );
+    function renderEditions() {
+      editionCount.textContent = `${editions.length} EDITION${editions.length === 1 ? "" : "S"}`;
 
-      editionCount.textContent = `${filtered.length} EDITION${filtered.length === 1 ? "" : "S"}`;
-
-      if (filtered.length === 0) {
-        editionGrid.innerHTML = `<p class="no-results">No editions found matching "${escapeHTML(searchTerm)}". Try another year.</p>`;
-        return;
-      }
-
-      editionGrid.innerHTML = filtered.map(edition => `
+      editionGrid.innerHTML = editions.map(edition => `
         <article class="flip-card">
           <div class="flip-inner">
             <div class="card-face card-front">
@@ -1594,10 +1579,6 @@
     }
 
     renderEditions();
-
-    searchInput.addEventListener("input", event => {
-      renderEditions(event.target.value.trim());
-    });
 
     editionGrid.addEventListener("click", event => {
       const button = event.target.closest(".flip-trigger");
