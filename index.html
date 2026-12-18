@@ -163,7 +163,7 @@
       box-shadow: 0 10px 22px -12px rgba(35, 27, 18, 0.34);
     }
 
-    [data-theme="light"] .top-nav__link.is-active,
+    [data-theme="light"] .top-nav__pill-overlay,
     [data-theme="light"] .btn-primary,
     [data-theme="light"] .hero-timeline__btn--next {
       background: linear-gradient(135deg, #825A12 0%, #61420B 100%);
@@ -1065,6 +1065,18 @@
       justify-content: center;
       padding: max(0.75rem, env(safe-area-inset-top)) max(var(--sc-gutter), env(safe-area-inset-right)) 0.45rem max(var(--sc-gutter), env(safe-area-inset-left));
       pointer-events: none;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+      will-change: transform, opacity;
+    }
+
+    .top-nav-wrap.is-nav-hidden {
+      transform: translateY(calc(-100% - 18px));
+      opacity: 0;
+    }
+
+    .top-nav-wrap.is-nav-hidden .top-nav,
+    .top-nav-wrap.is-nav-hidden .top-nav__mobile-bar {
+      pointer-events: none;
     }
 
     .top-nav {
@@ -1106,9 +1118,17 @@
       gap: 0.35rem;
     }
 
-    .top-nav__links { display: inline-flex; align-items: center; gap: 0.18rem; }
+    .top-nav__links {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.18rem;
+    }
 
     .top-nav__link {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
@@ -1127,12 +1147,40 @@
     .top-nav__link:hover { color: var(--sc-ink); background: var(--sc-surface-2); }
 
     .top-nav__link.is-active {
-      color: var(--sc-accent-ink);
-      font-weight: 700;
-      background: var(--sc-accent);
+      color: var(--sc-ink);
     }
 
-    /* Theme-Matched iOS-Style Micro-Interaction Circular Toggle */
+    .top-nav__pill-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.18rem;
+      pointer-events: none;
+      border-radius: 999px;
+      background: var(--sc-accent);
+      color: var(--sc-accent-ink);
+      clip-path: inset(0 100% 0 0 round 999px);
+      transition: clip-path 380ms cubic-bezier(0.23, 0.78, 0.18, 1);
+      will-change: clip-path;
+    }
+
+    .top-nav__pill-clone {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    /* Ink-Wipe Contrast Theme Toggle */
     .theme-toggle {
       position: relative;
       width: 40px;
@@ -1165,63 +1213,25 @@
       border-color: rgba(130, 90, 18, 0.55);
     }
 
-    .theme-toggle svg {
-      position: absolute;
+    .toggle-icon {
       width: 18px;
       height: 18px;
-      transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .theme-toggle__sun {
-      opacity: 0;
-      transform: scale(0.45) rotate(-45deg);
-      color: #825A12;
+    [data-theme="light"] .toggle-icon {
+      transform: rotate(180deg);
     }
 
-    .theme-toggle__moon {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-      color: #FFF0EB;
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
     }
 
-    [data-theme="light"] .theme-toggle__sun {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-    }
-
-    [data-theme="light"] .theme-toggle__moon {
-      opacity: 0;
-      transform: scale(0.45) rotate(45deg);
-    }
-
-    .theme-toggle__stars {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transition: opacity 240ms ease;
-    }
-
-    .theme-toggle__star {
-      position: absolute;
-      border-radius: 50%;
-      background: #FFA896;
-      animation: ios-star-twinkle 2.4s ease-in-out infinite;
-    }
-
-    .theme-toggle__star--1 { width: 2px; height: 2px; top: 7px; left: 9px; animation-delay: 0s; }
-    .theme-toggle__star--2 { width: 1.8px; height: 1.8px; top: 9px; right: 7px; animation-delay: 0.7s; }
-    .theme-toggle__star--3 { width: 1.6px; height: 1.6px; bottom: 8px; left: 10px; animation-delay: 1.4s; }
-    .theme-toggle__star--4 { width: 2px; height: 2px; bottom: 7px; right: 9px; animation-delay: 0.4s; }
-
-    [data-theme="light"] .theme-toggle__stars {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-
-    @keyframes ios-star-twinkle {
-      0%, 100% { opacity: 0.28; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.15); }
-    }
+    ::view-transition-new(root) { z-index: 9999; }
+    ::view-transition-old(root) { z-index: 1; }
 
     .top-nav__mobile-bar {
       display: none;
@@ -1303,7 +1313,8 @@
     }
 
     @media (max-width: 1120px) {
-      .top-nav__link { padding: 0.46rem 0.62rem; font-size: 0.72rem; }
+      .top-nav__link,
+      .top-nav__pill-clone { padding: 0.46rem 0.62rem; font-size: 0.72rem; }
       .top-nav__logo-full { height: 30px; }
     }
 
@@ -2040,6 +2051,46 @@
       margin-top: 0.06em;
     }
 
+    .odometer {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .odometer__slot {
+      position: relative;
+      display: inline-block;
+      height: 1em;
+      width: 0.62em;
+      overflow: hidden;
+      line-height: 1em;
+      vertical-align: top;
+    }
+
+    .odometer__strip {
+      display: flex;
+      flex-direction: column;
+      will-change: transform, filter;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .odometer__digit {
+      height: 1em;
+      line-height: 1em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .odometer__suffix {
+      display: inline-flex;
+      align-items: center;
+      height: 1em;
+      line-height: 1em;
+      white-space: pre;
+    }
+
     .impact-stat__label {
       margin-top: var(--sc-3);
       font-family: var(--sc-font-mono);
@@ -2383,7 +2434,7 @@
       to { transform: translateX(-50%); }
     }
 
-    /* ===== 8. ACADEMIC PILLAR: RMSOEE (DENSE 3-CARD EDITORIAL LAYOUT) ===== */
+    /* ===== 8. ACADEMIC PILLAR: RMSOEE (EMPRESARIO-STYLE TESTIMONIAL CAROUSEL) ===== */
     .rmsoee-section {
       position: relative;
       z-index: 4;
@@ -2392,6 +2443,31 @@
       padding-block: clamp(4.25rem, 7vw, 6.75rem);
       isolation: isolate;
       transition: background-color 260ms var(--sc-ease-out);
+      --rmsoee-card-bg: linear-gradient(145deg, #211919 0%, #140E0E 100%);
+      --rmsoee-card-border: rgba(255, 240, 236, 0.14);
+      --rmsoee-card-title: var(--sc-accent-bright);
+      --rmsoee-card-sub: #C8B4B1;
+      --rmsoee-card-quote: #F4ECEA;
+      --rmsoee-card-mark: var(--sc-accent);
+      --rmsoee-avatar-bg: radial-gradient(circle, #2D2121 0%, #140E0E 100%);
+      --rmsoee-avatar-border: rgba(244, 122, 104, 0.55);
+      --rmsoee-tag-bg: rgba(255, 240, 236, 0.06);
+      --rmsoee-tag-border: rgba(244, 122, 104, 0.24);
+      --rmsoee-tag-ink: #F4ECEA;
+    }
+
+    [data-theme="light"] .rmsoee-section {
+      --rmsoee-card-bg: linear-gradient(145deg, #2B2A30 0%, #1B1A20 100%);
+      --rmsoee-card-border: rgba(226, 184, 87, 0.24);
+      --rmsoee-card-title: #E8CD82;
+      --rmsoee-card-sub: #D6CEC2;
+      --rmsoee-card-quote: #FAF8F3;
+      --rmsoee-card-mark: #E2B857;
+      --rmsoee-avatar-bg: radial-gradient(circle, #383740 0%, #1B1A20 100%);
+      --rmsoee-avatar-border: rgba(226, 184, 87, 0.58);
+      --rmsoee-tag-bg: rgba(255, 255, 255, 0.08);
+      --rmsoee-tag-border: rgba(226, 184, 87, 0.28);
+      --rmsoee-tag-ink: #F5EFE4;
     }
 
     .rmsoee-section__grid {
@@ -2424,15 +2500,39 @@
       padding-inline: var(--sc-gutter);
     }
 
-    .rmsoee-header { max-width: 54rem; margin-bottom: clamp(2rem, 3.8vw, 3rem); }
-    .rmsoee-eyebrow-row { display: inline-flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
-    .rmsoee-eyebrow { font-family: var(--sc-font-mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sc-accent); }
-    .rmsoee-eyebrow-line { width: 44px; height: 2px; background: var(--sc-accent); border-radius: 999px; }
+    .rmsoee-header {
+      max-width: 54rem;
+      margin: 0 auto clamp(2.25rem, 4vw, 3.25rem);
+      text-align: center;
+    }
+
+    .rmsoee-eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 1.05rem;
+      border-radius: 999px;
+      background: var(--sc-surface-2);
+      border: 1px solid var(--sc-hairline);
+      font-family: var(--sc-font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sc-accent);
+      margin-bottom: 1rem;
+    }
+
+    .rmsoee-eyebrow-pill svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
 
     .rmsoee-title {
       font-family: var(--sc-font-display);
       font-weight: 700;
-      font-size: clamp(2.15rem, 1.45rem + 2.4vw, 3.65rem);
+      font-size: clamp(2.05rem, 1.4rem + 2.2vw, 3.4rem);
       line-height: 1.08;
       letter-spacing: -0.025em;
       color: var(--sc-ink);
@@ -2440,105 +2540,291 @@
       text-wrap: balance;
     }
 
-    .rmsoee-subtitle { font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.12rem); line-height: 1.65; color: var(--sc-ink-soft); max-width: 62ch; margin: 0; }
-
-    .rmsoee-cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(1rem, 2vw, 1.5rem);
-      align-items: stretch;
+    .rmsoee-subtitle {
+      font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.12rem);
+      line-height: 1.65;
+      color: var(--sc-ink-soft);
+      max-width: 60ch;
+      margin: 0 auto;
     }
 
-    @media (max-width: 1024px) { .rmsoee-cards { grid-template-columns: 1fr; } }
-
-    .rmsoee-card {
+    .rmsoee-carousel-shell {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.35rem;
-      padding: clamp(1.5rem, 2.6vw, 2.1rem);
-      border-radius: var(--sc-r-md);
-      background: var(--sc-surface);
-      transition: transform 240ms var(--sc-ease-expo), box-shadow 240ms var(--sc-ease-out);
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 64px;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .rmsoee-card:hover { transform: translateY(-4px); }
-    }
-
-    .rmsoee-card__top {
+    .rmsoee-carousel-controls {
+      position: absolute;
+      inset: 0 0 48px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      pointer-events: none;
+      z-index: 4;
     }
 
-    .rmsoee-card__num {
-      font-family: var(--sc-font-display);
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--sc-accent);
+    .rmsoee-carousel-btn {
+      pointer-events: auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--sc-hairline-strong);
+      background: var(--sc-surface);
+      color: var(--sc-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--sc-elev);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
     }
 
-    .rmsoee-card__art {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      background: var(--sc-surface-2);
+    .rmsoee-carousel-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .rmsoee-carousel-btn:hover {
+        background: var(--sc-accent);
+        border-color: var(--sc-accent);
+        color: var(--sc-accent-ink);
+      }
+    }
+
+    .rmsoee-carousel-btn:active {
+      transform: scale(0.95);
+    }
+
+    .rmsoee-carousel-btn:focus-visible {
+      outline: 3px solid var(--sc-accent);
+      outline-offset: 3px;
+    }
+
+    .rmsoee-carousel-card {
+      position: relative;
+      border-radius: 14px;
+      background: var(--rmsoee-card-bg);
+      border: 1px solid var(--rmsoee-card-border);
+      box-shadow: var(--sc-elev-hover);
+      overflow: hidden;
+    }
+
+    .rmsoee-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      outline: none;
+    }
+
+    .rmsoee-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rmsoee-carousel-track {
+        scroll-behavior: smooth;
+      }
+    }
+
+    .rmsoee-carousel-track:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--sc-accent);
+    }
+
+    .rmsoee-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 52px 56px 54px;
+    }
+
+    .rmsoee-slide__avatar {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--rmsoee-avatar-bg);
+      border: 3px solid var(--rmsoee-avatar-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       display: grid;
       place-items: center;
-      color: var(--sc-accent);
+      color: var(--rmsoee-card-title);
+      margin-bottom: 18px;
       flex-shrink: 0;
     }
 
-    .rmsoee-card__art svg { width: 28px; height: 28px; }
+    .rmsoee-slide__avatar svg {
+      width: 42px;
+      height: 42px;
+    }
 
-    .rmsoee-card__kicker {
+    .rmsoee-slide__num {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.16rem 0.58rem;
+      border-radius: 999px;
+      background: var(--sc-accent);
+      color: var(--sc-accent-ink);
       font-family: var(--sc-font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-      color: var(--sc-accent);
-      margin-bottom: 0.45rem;
-    }
-
-    .rmsoee-card__title {
-      font-family: var(--sc-font-display);
-      font-size: clamp(1.32rem, 1.55vw, 1.58rem);
+      font-size: 0.68rem;
       font-weight: 700;
-      line-height: 1.18;
-      color: var(--sc-ink);
-      margin: 0 0 0.75rem;
-      text-wrap: balance;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
-    .rmsoee-card__desc {
-      font-size: 0.94rem;
-      line-height: 1.66;
-      color: var(--sc-ink-soft);
+    .rmsoee-slide__name {
+      font-family: var(--sc-font-display);
+      font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--rmsoee-card-title);
+      margin: 0 0 6px;
+    }
+
+    .rmsoee-slide__designation {
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--rmsoee-card-sub);
+      margin: 0 0 24px;
+      max-width: 56ch;
+    }
+
+    .rmsoee-slide__quote-wrap {
+      position: relative;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 42px 18px;
+    }
+
+    .rmsoee-slide__quote-mark {
+      position: absolute;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 3.25rem;
+      line-height: 1;
+      color: var(--rmsoee-card-mark);
+      opacity: 0.85;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .rmsoee-slide__quote-mark--open {
+      top: -12px;
+      left: 0;
+    }
+
+    .rmsoee-slide__quote-mark--close {
+      bottom: -20px;
+      right: 0;
+    }
+
+    .rmsoee-slide__quote-text {
+      font-size: clamp(0.98rem, 0.94rem + 0.18vw, 1.06rem);
+      line-height: 1.75;
+      font-weight: 400;
+      color: var(--rmsoee-card-quote);
       margin: 0;
       text-wrap: pretty;
     }
 
-    .rmsoee-card__tags {
+    .rmsoee-slide__tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
-      padding-top: 1rem;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 24px;
     }
 
-    .rmsoee-card__tag {
-      padding: 0.36rem 0.78rem;
+    .rmsoee-slide__tag {
+      padding: 0.36rem 0.84rem;
       border-radius: 999px;
-      background: var(--sc-surface-2);
-      color: var(--sc-ink);
+      background: var(--rmsoee-tag-bg);
+      border: 1px solid var(--rmsoee-tag-border);
+      color: var(--rmsoee-tag-ink);
       font-family: var(--sc-font-mono);
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.04em;
+    }
+
+    .rmsoee-carousel-markers {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .rmsoee-carousel-markers button {
+      width: 26px;
+      height: 26px;
+      padding: 8px;
+      border: none;
+      border-radius: 999px;
+      background: var(--sc-ink-muted);
+      background-clip: content-box;
+      cursor: pointer;
+      transition: width 200ms ease, background-color 200ms ease;
+    }
+
+    .rmsoee-carousel-markers button[aria-current="true"] {
+      width: 44px;
+      background: var(--sc-accent);
+      background-clip: content-box;
+    }
+
+    .rmsoee-carousel-markers button:focus-visible {
+      outline: 3px solid var(--sc-accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 767px) {
+      .rmsoee-carousel-shell {
+        padding: 0;
+      }
+
+      .rmsoee-carousel-controls {
+        align-items: flex-start;
+        padding: 68px 12px 0;
+      }
+
+      .rmsoee-carousel-btn {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.94);
+        color: #1F1914;
+        border-color: rgba(31, 25, 20, 0.16);
+      }
+
+      .rmsoee-slide {
+        padding: 36px 22px 44px;
+      }
+
+      .rmsoee-slide__quote-wrap {
+        padding: 10px 24px 16px;
+      }
+
+      .rmsoee-slide__quote-mark {
+        font-size: 2.4rem;
+      }
+
+      .rmsoee-carousel-markers {
+        padding-inline: 38px;
+      }
     }
 
     /* ===== 9. AUTO-MOVING CIRCULAR GALLERY CAROUSEL (#journal-section) ===== */
@@ -2993,7 +3279,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .intro-torch, .intro-card, .intro-emblem-wrap, .hero-heritage, .partner-track, .rmsoee-card,
+      .intro-torch, .intro-card, .intro-emblem-wrap, .hero-heritage, .partner-track,
+      .top-nav-wrap, .top-nav__pill-overlay, .toggle-icon,
+      .rmsoee-carousel-track, .rmsoee-carousel-btn, .rmsoee-carousel-markers button,
       .contact-person__media img, .section-divider, .pillar-card__orb::before {
         animation: none !important;
         transition: none !important;
@@ -3079,7 +3367,7 @@
       </a>
 
       <div class="top-nav__right">
-        <div class="top-nav__links">
+        <div class="top-nav__links" id="topNavLinks">
           <a href="#home-section" class="top-nav__link is-active">Home</a>
           <a href="#about-section" class="top-nav__link">About Us</a>
           <a href="#services-section" class="top-nav__link">Initiatives</a>
@@ -3090,14 +3378,10 @@
         </div>
 
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme" aria-pressed="false" title="Toggle Dark / Light Mode">
-          <span class="theme-toggle__stars" aria-hidden="true">
-            <span class="theme-toggle__star theme-toggle__star--1"></span>
-            <span class="theme-toggle__star theme-toggle__star--2"></span>
-            <span class="theme-toggle__star theme-toggle__star--3"></span>
-            <span class="theme-toggle__star theme-toggle__star--4"></span>
-          </span>
-          <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/><path d="M12 2.2v2M12 19.8v2M5.07 5.07l1.42 1.42M17.51 17.51l1.42 1.42M2.2 12h2M19.8 12h2M5.07 18.93l1.42-1.42M17.51 6.49l1.42-1.42"/></svg>
-          <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg>
+          <svg class="toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 3A9 9 0 0 1 12 21V3Z" fill="currentColor"/>
+          </svg>
         </button>
       </div>
     </nav>
@@ -3108,14 +3392,10 @@
       </a>
       <div class="top-nav__mobile-actions">
         <button type="button" class="theme-toggle" id="themeToggleMobile" aria-label="Switch color theme" aria-pressed="false">
-          <span class="theme-toggle__stars" aria-hidden="true">
-            <span class="theme-toggle__star theme-toggle__star--1"></span>
-            <span class="theme-toggle__star theme-toggle__star--2"></span>
-            <span class="theme-toggle__star theme-toggle__star--3"></span>
-            <span class="theme-toggle__star theme-toggle__star--4"></span>
-          </span>
-          <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/><path d="M12 2.2v2M12 19.8v2M5.07 5.07l1.42 1.42M17.51 17.51l1.42 1.42M2.2 12h2M19.8 12h2M5.07 18.93l1.42-1.42M17.51 6.49l1.42-1.42"/></svg>
-          <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg>
+          <svg class="toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 3A9 9 0 0 1 12 21V3Z" fill="currentColor"/>
+          </svg>
         </button>
         <button type="button" class="top-nav__burger" id="mobileMenuToggle" aria-expanded="false" aria-controls="mobileNavDrawer">Menu ☰</button>
       </div>
@@ -3358,74 +3638,97 @@
       </div>
     </div>
 
-    <!-- 8. ACADEMIC PILLAR: RMSOEE (DENSE 3-CARD LAYOUT, ZERO EMPTY SPACE) -->
+    <!-- 8. ACADEMIC PILLAR: RMSOEE (EMPRESARIO-STYLE TESTIMONIAL CAROUSEL) -->
     <section id="testimonial-section" class="rmsoee-section">
       <div class="rmsoee-section__grid" aria-hidden="true"></div>
       <div class="rmsoee-section__watermark" aria-hidden="true">RMSoEE</div>
 
       <div class="rmsoee-container">
         <header class="rmsoee-header" data-sc-in>
+          <div class="rmsoee-eyebrow-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Academic Pillar · RMSoEE</span>
+          </div>
           <h2 class="rmsoee-title">Rajendra Mishra School of Engineering Entrepreneurship</h2>
           <p class="rmsoee-subtitle">India's pioneering institutional school uniting engineering discipline with entrepreneurial execution alongside Entrepreneurship Cell, IIT Kharagpur.</p>
         </header>
 
-        <div class="rmsoee-cards" data-sc-in data-sc-stagger="70">
-          <article class="rmsoee-card" data-border-glow>
-            <div>
-              <div class="rmsoee-card__top">
-                <span class="rmsoee-card__num">01</span>
-                <div class="rmsoee-card__art" aria-hidden="true">
+        <div class="rmsoee-carousel-shell" data-sc-in>
+          <div class="rmsoee-carousel-controls">
+            <button type="button" class="rmsoee-carousel-btn" data-direction="previous" aria-label="Previous RMSoEE pillar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="rmsoee-carousel-btn" data-direction="next" aria-label="Next RMSoEE pillar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="rmsoee-carousel-card">
+            <div class="rmsoee-carousel-track" id="rmsoeeTrack" tabindex="0" role="group" aria-label="RMSoEE overview slides">
+              <article class="rmsoee-slide" role="group" aria-roledescription="slide" aria-label="1 of 3: Institutional Overview">
+                <div class="rmsoee-slide__avatar" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                  <span class="rmsoee-slide__num">01</span>
                 </div>
-              </div>
-              <div class="rmsoee-card__kicker">Institutional Overview</div>
-              <h3 class="rmsoee-card__title">Pioneering Engineering Entrepreneurship in India</h3>
-              <p class="rmsoee-card__desc">Established at IIT Kharagpur in honor of Rajendra Mishra, RMSoEE equips engineering students with the entrepreneurial mindset and execution ability to launch impactful technology ventures alongside E-Cell IIT Kharagpur.</p>
-            </div>
-            <div class="rmsoee-card__tags">
-              <span class="rmsoee-card__tag">National First</span>
-              <span class="rmsoee-card__tag">Campus Synergy</span>
-              <span class="rmsoee-card__tag">Foundational Legacy</span>
-            </div>
-          </article>
+                <h3 class="rmsoee-slide__name">Institutional Overview</h3>
+                <p class="rmsoee-slide__designation">Pioneering Engineering Entrepreneurship in India · IIT Kharagpur</p>
+                <blockquote class="rmsoee-slide__quote-wrap">
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--open" aria-hidden="true">&ldquo;</span>
+                  <p class="rmsoee-slide__quote-text">Established at IIT Kharagpur in honor of Rajendra Mishra, RMSoEE equips engineering students with the entrepreneurial mindset and execution ability to launch impactful technology ventures alongside E-Cell IIT Kharagpur.</p>
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--close" aria-hidden="true">&rdquo;</span>
+                </blockquote>
+                <div class="rmsoee-slide__tags">
+                  <span class="rmsoee-slide__tag">National First</span>
+                  <span class="rmsoee-slide__tag">Campus Synergy</span>
+                  <span class="rmsoee-slide__tag">Foundational Legacy</span>
+                </div>
+              </article>
 
-          <article class="rmsoee-card" data-border-glow>
-            <div>
-              <div class="rmsoee-card__top">
-                <span class="rmsoee-card__num">02</span>
-                <div class="rmsoee-card__art" aria-hidden="true">
+              <article class="rmsoee-slide" role="group" aria-roledescription="slide" aria-label="2 of 3: Mentorship & Incubation">
+                <div class="rmsoee-slide__avatar" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.4 7.5 6.6 16.5"/><path d="M13.6 7.5 17.4 16.5"/><path d="M8 19h8"/></svg>
+                  <span class="rmsoee-slide__num">02</span>
                 </div>
-              </div>
-              <div class="rmsoee-card__kicker">Mentorship &amp; Incubation</div>
-              <h3 class="rmsoee-card__title">From Engineering Fundamentals to Venture Building</h3>
-              <p class="rmsoee-card__desc">Specialized programs blend deep engineering with innovation and business strategy. Students receive direct mentorship from industry leaders alongside incubation support, seed funding access, and hands-on startup building.</p>
-            </div>
-            <div class="rmsoee-card__tags">
-              <span class="rmsoee-card__tag">Seed Access</span>
-              <span class="rmsoee-card__tag">Direct Mentorship</span>
-              <span class="rmsoee-card__tag">Applied Curriculum</span>
-            </div>
-          </article>
+                <h3 class="rmsoee-slide__name">Mentorship &amp; Incubation</h3>
+                <p class="rmsoee-slide__designation">From Engineering Fundamentals to Venture Building · Incubation &amp; Seed</p>
+                <blockquote class="rmsoee-slide__quote-wrap">
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--open" aria-hidden="true">&ldquo;</span>
+                  <p class="rmsoee-slide__quote-text">Specialized programs blend deep engineering with innovation and business strategy. Students receive direct mentorship from industry leaders alongside incubation support, seed funding access, and hands-on startup building.</p>
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--close" aria-hidden="true">&rdquo;</span>
+                </blockquote>
+                <div class="rmsoee-slide__tags">
+                  <span class="rmsoee-slide__tag">Seed Access</span>
+                  <span class="rmsoee-slide__tag">Direct Mentorship</span>
+                  <span class="rmsoee-slide__tag">Applied Curriculum</span>
+                </div>
+              </article>
 
-          <article class="rmsoee-card" data-border-glow>
-            <div>
-              <div class="rmsoee-card__top">
-                <span class="rmsoee-card__num">03</span>
-                <div class="rmsoee-card__art" aria-hidden="true">
+              <article class="rmsoee-slide" role="group" aria-roledescription="slide" aria-label="3 of 3: Academic Pathways">
+                <div class="rmsoee-slide__avatar" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  <span class="rmsoee-slide__num">03</span>
                 </div>
-              </div>
-              <div class="rmsoee-card__kicker">Academic Pathways</div>
-              <h3 class="rmsoee-card__title">Structured Degrees &amp; Executive Tracks</h3>
-              <p class="rmsoee-card__desc">RMSoEE offers a B.Tech in Engineering Entrepreneurship, a Minor in Entrepreneurship open to all IIT Kharagpur undergraduates alongside their core major, and intensive Executive Programs for experienced professionals.</p>
+                <h3 class="rmsoee-slide__name">Academic Pathways</h3>
+                <p class="rmsoee-slide__designation">Structured Degrees &amp; Executive Tracks · B.Tech, Minor &amp; Executive</p>
+                <blockquote class="rmsoee-slide__quote-wrap">
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--open" aria-hidden="true">&ldquo;</span>
+                  <p class="rmsoee-slide__quote-text">RMSoEE offers a B.Tech in Engineering Entrepreneurship, a Minor in Entrepreneurship open to all IIT Kharagpur undergraduates alongside their core major, and intensive Executive Programs for experienced professionals.</p>
+                  <span class="rmsoee-slide__quote-mark rmsoee-slide__quote-mark--close" aria-hidden="true">&rdquo;</span>
+                </blockquote>
+                <div class="rmsoee-slide__tags">
+                  <span class="rmsoee-slide__tag">B.Tech Degree</span>
+                  <span class="rmsoee-slide__tag">Campus-Wide Minor</span>
+                  <span class="rmsoee-slide__tag">Executive Track</span>
+                </div>
+              </article>
             </div>
-            <div class="rmsoee-card__tags">
-              <span class="rmsoee-card__tag">B.Tech Degree</span>
-              <span class="rmsoee-card__tag">Campus-Wide Minor</span>
-              <span class="rmsoee-card__tag">Executive Track</span>
-            </div>
-          </article>
+          </div>
+
+          <nav class="rmsoee-carousel-markers" id="rmsoeeMarkers" aria-label="Choose an RMSoEE pillar">
+            <button type="button" data-slide="0" aria-label="Go to slide 1: Institutional Overview" aria-current="true"></button>
+            <button type="button" data-slide="1" aria-label="Go to slide 2: Mentorship & Incubation"></button>
+            <button type="button" data-slide="2" aria-label="Go to slide 3: Academic Pathways"></button>
+          </nav>
         </div>
       </div>
     </section>
@@ -3643,7 +3946,7 @@
       reducedMotionMq.addEventListener('change', (e) => { reducedMotion = e.matches; });
     }
 
-    // ===== 0. SYSTEM-SYNCED LIGHT / DARK MODE & HEADER TOGGLE =====
+    // ===== 0. SYSTEM-SYNCED LIGHT / DARK MODE & WAVY INK-WIPE TOGGLE =====
     (function initThemeToggle() {
       const root = document.documentElement;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -3659,13 +3962,145 @@
         });
       }
 
+      function buildWavyInkKeyframes(ox, oy, maxR) {
+        const steps = 56;
+        const ptsCount = 96;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        // 14 ink splinters scattered across the viewport
+        const splinters = [
+          { x: vw * 0.72, y: vh * 0.22, len: 42, wid: 11, rot: -0.55, at: 0.16 },
+          { x: vw * 0.56, y: vh * 0.16, len: 30, wid: 8,  rot: -0.95, at: 0.22 },
+          { x: vw * 0.84, y: vh * 0.42, len: 48, wid: 12, rot:  0.42, at: 0.20 },
+          { x: vw * 0.64, y: vh * 0.38, len: 34, wid: 9,  rot:  0.78, at: 0.28 },
+          { x: vw * 0.44, y: vh * 0.28, len: 38, wid: 10, rot: -0.35, at: 0.32 },
+          { x: vw * 0.78, y: vh * 0.66, len: 44, wid: 12, rot:  0.88, at: 0.34 },
+          { x: vw * 0.50, y: vh * 0.54, len: 36, wid: 10, rot:  0.45, at: 0.38 },
+          { x: vw * 0.30, y: vh * 0.20, len: 40, wid: 10, rot: -0.62, at: 0.42 },
+          { x: vw * 0.35, y: vh * 0.48, len: 46, wid: 12, rot:  0.25, at: 0.45 },
+          { x: vw * 0.62, y: vh * 0.82, len: 42, wid: 11, rot:  1.15, at: 0.48 },
+          { x: vw * 0.22, y: vh * 0.68, len: 50, wid: 13, rot:  0.65, at: 0.52 },
+          { x: vw * 0.14, y: vh * 0.36, len: 36, wid: 9,  rot: -0.22, at: 0.56 },
+          { x: vw * 0.42, y: vh * 0.84, len: 44, wid: 11, rot:  0.92, at: 0.58 },
+          { x: vw * 0.12, y: vh * 0.86, len: 48, wid: 12, rot:  0.55, at: 0.62 }
+        ].map((sp) => {
+          let ang = Math.atan2(sp.y - oy, sp.x - ox);
+          if (ang < 0) ang += Math.PI * 2;
+          return { ...sp, ang, idx: Math.round((ang / (Math.PI * 2)) * ptsCount) % ptsCount };
+        });
+
+        const byIdx = new Map();
+        splinters.forEach((sp) => {
+          if (!byIdx.has(sp.idx)) byIdx.set(sp.idx, []);
+          byIdx.get(sp.idx).push(sp);
+        });
+
+        const driftX = (vw * 0.46 - ox) * 0.22;
+        const driftY = (vh * 0.52 - oy) * 0.22;
+        const keyframes = [];
+
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const p = t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const waveAmp = Math.sin(Math.PI * Math.pow(t, 0.78));
+          const cx = ox + driftX * p;
+          const cy = oy + driftY * p;
+          const baseR = t >= 0.99 ? maxR * 1.65 : maxR * 1.18 * p;
+          const pts = [];
+
+          for (let i = 0; i < ptsCount; i++) {
+            const a = (i / ptsCount) * Math.PI * 2;
+            const wave = 1 + waveAmp * (
+              0.26 * Math.sin(3 * a + t * 3.1 + 0.4) +
+              0.17 * Math.cos(5 * a - t * 2.2) +
+              0.10 * Math.sin(8 * a + t * 3.8 + 1.2) +
+              0.055 * Math.cos(13 * a - 0.7)
+            );
+            const r = Math.max(2, baseR * wave);
+            const wx = cx + Math.cos(a) * r;
+            const wy = cy + Math.sin(a) * r;
+            pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+
+            const list = byIdx.get(i);
+            if (list) {
+              list.forEach((sp) => {
+                const distFromWave = Math.hypot(sp.x - cx, sp.y - cy) - r;
+                const localProg = Math.max(0, Math.min(1, (t - sp.at) / 0.22));
+                const fadeOut = distFromWave < 8 ? Math.max(0, (distFromWave + 28) / 36) : 1;
+                const scale = t >= 0.96 ? 0 : Math.sin(localProg * Math.PI * 0.5) * fadeOut;
+
+                if (scale > 0.04) {
+                  const L = sp.len * scale;
+                  const W = sp.wid * scale;
+                  const cosR = Math.cos(sp.rot);
+                  const sinR = Math.sin(sp.rot);
+                  const shape = [
+                    [ L * 1.15,  0],
+                    [ L * 0.35,  W * 0.72],
+                    [-L * 0.25,  W * 0.95],
+                    [-L * 0.85,  W * 0.28],
+                    [-L * 1.05, -W * 0.12],
+                    [-L * 0.55, -W * 0.82],
+                    [ L * 0.15, -W * 0.65],
+                    [ L * 0.68, -W * 0.22]
+                  ];
+                  const firstX = sp.x + shape[0][0] * cosR - shape[0][1] * sinR;
+                  const firstY = sp.y + shape[0][0] * sinR + shape[0][1] * cosR;
+                  shape.forEach(([lx, ly]) => {
+                    const px = sp.x + lx * cosR - ly * sinR;
+                    const py = sp.y + lx * sinR + ly * cosR;
+                    pts.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+                  });
+                  pts.push(`${firstX.toFixed(1)}px ${firstY.toFixed(1)}px`);
+                  pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+                } else {
+                  for (let z = 0; z < 10; z++) pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+                }
+              });
+            }
+          }
+
+          keyframes.push({ clipPath: `polygon(${pts.join(',')})` });
+        }
+        return keyframes;
+      }
+
       syncThemeUI(root.getAttribute('data-theme') || 'dark');
 
       toggles.forEach((btn) => {
         btn.addEventListener('click', () => {
           const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
           try { localStorage.setItem('ecell-theme', next); } catch (e) {}
-          syncThemeUI(next);
+
+          if (!document.startViewTransition || reducedMotion) {
+            syncThemeUI(next);
+            return;
+          }
+
+          const rect = btn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          const transition = document.startViewTransition(() => {
+            syncThemeUI(next);
+          });
+
+          transition.ready.then(() => {
+            root.animate(
+              buildWavyInkKeyframes(x, y, endRadius),
+              {
+                duration: 1080,
+                easing: 'linear',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          }).catch(() => {});
         });
       });
 
@@ -4427,7 +4862,9 @@
       }, { passive: true });
     })();
 
-    // Top Navigation Mobile Drawer + Scroll-Spy
+    // Top Navigation Mobile Drawer + Sliding Pill + Scroll Hide/Reveal + Scroll-Spy
+    const topNavWrap = document.querySelector('.top-nav-wrap');
+    const topNavLinksWrap = document.getElementById('topNavLinks');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const mobileNavDrawer = document.getElementById('mobileNavDrawer');
 
@@ -4435,6 +4872,7 @@
       mobileNavDrawer.classList.toggle('is-open', open);
       mobileMenuToggle.setAttribute('aria-expanded', String(open));
       mobileNavDrawer.setAttribute('aria-hidden', String(!open));
+      if (open && topNavWrap) topNavWrap.classList.remove('is-nav-hidden');
     }
 
     mobileMenuToggle.addEventListener('click', () => setMobileNav(!mobileNavDrawer.classList.contains('is-open')));
@@ -4442,34 +4880,103 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setMobileNav(false); });
     document.addEventListener('click', e => { if (!e.target.closest('.top-nav-wrap')) setMobileNav(false); });
 
+    // Framer-style Sliding Pill Overlay inside .top-nav__links
+    let pillOverlay = null;
+    if (topNavLinksWrap) {
+      pillOverlay = document.createElement('div');
+      pillOverlay.className = 'top-nav__pill-overlay';
+      pillOverlay.setAttribute('aria-hidden', 'true');
+      Array.from(topNavLinksWrap.querySelectorAll('.top-nav__link')).forEach((link) => {
+        const clone = document.createElement('span');
+        clone.className = 'top-nav__pill-clone';
+        clone.textContent = link.textContent;
+        pillOverlay.appendChild(clone);
+      });
+      topNavLinksWrap.appendChild(pillOverlay);
+    }
+
+    function syncNavPill(activeLink) {
+      if (!topNavLinksWrap || !pillOverlay || !activeLink) return;
+      const trackW = topNavLinksWrap.clientWidth;
+      if (!trackW) return;
+      const left = activeLink.offsetLeft;
+      const right = Math.max(0, trackW - (left + activeLink.offsetWidth));
+      pillOverlay.style.clipPath = `inset(0px ${right.toFixed(1)}px 0px ${left.toFixed(1)}px round 999px)`;
+    }
+
     const spySections = ['home-section', 'about-section', 'impact-counters', 'services-section', 'testimonial-section', 'journal-section', 'contact-section'];
     const navLinks = Array.from(document.querySelectorAll('.top-nav__link[href^="#"], .top-nav__drawer-list a[href^="#"]'));
+    let manualNavTarget = null;
+    let manualNavTimer = 0;
+
+    if (topNavLinksWrap) {
+      topNavLinksWrap.querySelectorAll('.top-nav__link[href^="#"]').forEach((link) => {
+        link.addEventListener('click', () => {
+          manualNavTarget = link.getAttribute('href').slice(1);
+          window.clearTimeout(manualNavTimer);
+          manualNavTimer = window.setTimeout(() => { manualNavTarget = null; }, 900);
+          topNavLinksWrap.querySelectorAll('.top-nav__link').forEach((l) => l.classList.toggle('is-active', l === link));
+          syncNavPill(link);
+        });
+      });
+    }
+
     let spyTick = false;
+    let lastScrollY = window.scrollY;
 
     function updateActiveNav() {
       spyTick = false;
+      const curY = window.scrollY;
+      const deltaY = curY - lastScrollY;
+      if (topNavWrap && !mobileNavDrawer.classList.contains('is-open')) {
+        if (curY <= 48) {
+          topNavWrap.classList.remove('is-nav-hidden');
+        } else if (deltaY > 6 && curY > 96) {
+          topNavWrap.classList.add('is-nav-hidden');
+        } else if (deltaY < -4) {
+          topNavWrap.classList.remove('is-nav-hidden');
+        }
+      }
+      lastScrollY = curY;
+
       const docHeight = document.documentElement.scrollHeight;
       let activeId = spySections[0];
-      if (window.scrollY + window.innerHeight >= docHeight - 24) {
+      if (curY + window.innerHeight >= docHeight - 24) {
         activeId = 'contact-section';
       } else {
-        const probe = window.scrollY + window.innerHeight * 0.42;
+        const probe = curY + window.innerHeight * 0.42;
         for (const id of spySections) {
           const el = document.getElementById(id);
           if (el && el.offsetTop <= probe) activeId = id;
         }
       }
-      const desktopTarget = activeId === 'impact-counters' ? 'about-section' : activeId;
+      const desktopTarget = manualNavTarget || (activeId === 'impact-counters' ? 'about-section' : activeId);
+      let activeDesktopLink = null;
       navLinks.forEach(link => {
         const target = link.getAttribute('href').slice(1);
         const match = link.classList.contains('top-nav__link') ? target === desktopTarget : target === activeId;
         link.classList.toggle('is-active', match);
+        if (match && link.classList.contains('top-nav__link')) activeDesktopLink = link;
       });
+      if (activeDesktopLink) syncNavPill(activeDesktopLink);
     }
 
     window.addEventListener('scroll', () => {
       if (!spyTick) { spyTick = true; requestAnimationFrame(updateActiveNav); }
     }, { passive: true });
+    window.addEventListener('resize', () => {
+      const curActive = topNavLinksWrap && topNavLinksWrap.querySelector('.top-nav__link.is-active');
+      if (curActive) syncNavPill(curActive);
+    }, { passive: true });
+    if (topNavWrap) {
+      topNavWrap.addEventListener('focusin', () => topNavWrap.classList.remove('is-nav-hidden'));
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const curActive = topNavLinksWrap && topNavLinksWrap.querySelector('.top-nav__link.is-active');
+        if (curActive) syncNavPill(curActive);
+      });
+    }
     updateActiveNav();
 
     // ===== 3. AUTO-ADVANCING HERO 20-YEAR TIMELINE (2014 UPDATED WITHOUT LSM) =====
@@ -4730,31 +5237,110 @@
     });
     initGrid.appendChild(initFrag);
 
-    // Impact Counters
+    // Impact Odometer Animation (Framer NumberOdometer style)
     const impactNums = Array.from(document.querySelectorAll('.js-impact-num'));
     let impactAnimated = false;
+
+    function buildOdometerDom(el) {
+      const targetStr = String(el.dataset.target || '0');
+      const suffix = el.dataset.suffix || '';
+      const chars = Array.from(targetStr);
+      const digitCols = [];
+
+      const root = document.createElement('span');
+      root.className = 'odometer';
+      root.setAttribute('aria-label', targetStr + suffix);
+
+      chars.forEach((ch) => {
+        if (/\d/.test(ch)) {
+          const digit = Number(ch);
+          const slot = document.createElement('span');
+          slot.className = 'odometer__slot';
+          slot.setAttribute('aria-hidden', 'true');
+
+          const strip = document.createElement('span');
+          strip.className = 'odometer__strip';
+          const totalSteps = 20 + digit;
+
+          for (let n = 0; n <= totalSteps; n++) {
+            const cell = document.createElement('span');
+            cell.className = 'odometer__digit';
+            cell.textContent = String(n % 10);
+            strip.appendChild(cell);
+          }
+
+          slot.appendChild(strip);
+          root.appendChild(slot);
+          digitCols.push({ strip, targetSteps: totalSteps });
+        } else {
+          const sep = document.createElement('span');
+          sep.className = 'odometer__suffix';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = ch;
+          root.appendChild(sep);
+        }
+      });
+
+      if (suffix) {
+        const suf = document.createElement('span');
+        suf.className = 'odometer__suffix';
+        suf.setAttribute('aria-hidden', 'true');
+        suf.textContent = suffix;
+        root.appendChild(suf);
+      }
+
+      el.textContent = '';
+      el.appendChild(root);
+      return digitCols;
+    }
+
+    const odometerSets = impactNums.map((el) => buildOdometerDom(el));
 
     function animateImpactCounters() {
       if (impactAnimated) return;
       impactAnimated = true;
+
       if (reducedMotion) {
-        impactNums.forEach(el => { el.textContent = el.dataset.target + (el.dataset.suffix || ''); });
+        odometerSets.forEach((cols) => {
+          cols.forEach(({ strip, targetSteps }) => {
+            strip.style.transform = `translate3d(0, -${targetSteps}em, 0)`;
+            strip.style.filter = '';
+          });
+        });
         return;
       }
-      const duration = 1200;
-      const start = performance.now();
-      function step(now) {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        impactNums.forEach(el => {
-          const target = Number(el.dataset.target);
-          const suffix = el.dataset.suffix || '';
-          const current = progress >= 1 ? target : Math.max(1, Math.round(target * eased));
-          el.textContent = current + suffix;
+
+      const colDuration = 2300;
+      const staggerMs = 145;
+      const startTime = performance.now();
+
+      function tick(now) {
+        let anyRunning = false;
+
+        odometerSets.forEach((cols) => {
+          const total = cols.length;
+          cols.forEach(({ strip, targetSteps }, idx) => {
+            const delay = (total - 1 - idx) * staggerMs;
+            const elapsed = now - startTime - delay;
+            if (elapsed <= 0) {
+              anyRunning = true;
+              return;
+            }
+            const t = Math.min(elapsed / colDuration, 1);
+            const eased = 1 - Math.pow(1 - t, 4);
+            const yEm = -(targetSteps * eased);
+            const blurPx = t >= 1 ? 0 : Math.sin(Math.PI * Math.pow(t, 0.72)) * 5.2;
+
+            strip.style.transform = `translate3d(0, ${yEm.toFixed(4)}em, 0)`;
+            strip.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(2)}px)` : '';
+            if (t < 1) anyRunning = true;
+          });
         });
-        if (progress < 1) requestAnimationFrame(step);
+
+        if (anyRunning) requestAnimationFrame(tick);
       }
-      requestAnimationFrame(step);
+
+      requestAnimationFrame(tick);
     }
 
     const impactSection = document.getElementById('impact-counters');
@@ -4779,17 +5365,88 @@
       stripObs.observe(partnerStripEl);
     }
 
+    // ===== 4B. RMSOEE TESTIMONIAL-STYLE CAROUSEL =====
+    (function initRmsoeeCarousel() {
+      const shell = document.querySelector('.rmsoee-carousel-shell');
+      const track = document.getElementById('rmsoeeTrack');
+      const markersWrap = document.getElementById('rmsoeeMarkers');
+      if (!shell || !track || !markersWrap) return;
+
+      const slides = Array.from(track.querySelectorAll('.rmsoee-slide'));
+      const markers = Array.from(markersWrap.querySelectorAll('button'));
+      const prevBtn = shell.querySelector('[data-direction="previous"]');
+      const nextBtn = shell.querySelector('[data-direction="next"]');
+      if (!slides.length) return;
+
+      let activeIdx = 0;
+
+      function setActiveMarker(idx) {
+        activeIdx = ((idx % slides.length) + slides.length) % slides.length;
+        markers.forEach((btn, i) => {
+          if (i === activeIdx) btn.setAttribute('aria-current', 'true');
+          else btn.removeAttribute('aria-current');
+        });
+      }
+
+      function goToSlide(idx) {
+        const target = ((idx % slides.length) + slides.length) % slides.length;
+        const slideWidth = track.clientWidth || slides[0].offsetWidth;
+        setActiveMarker(target);
+        track.scrollTo({
+          left: target * slideWidth,
+          behavior: reducedMotion ? 'auto' : 'smooth'
+        });
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(activeIdx - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(activeIdx + 1));
+
+      markers.forEach((btn, i) => {
+        btn.addEventListener('click', () => goToSlide(i));
+      });
+
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToSlide(activeIdx + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(activeIdx - 1);
+        }
+      });
+
+      let scrollTimer = 0;
+      track.addEventListener('scroll', () => {
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          const slideWidth = track.clientWidth || 1;
+          const idx = Math.round(track.scrollLeft / slideWidth);
+          setActiveMarker(idx);
+        }, 60);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        const slideWidth = track.clientWidth || 0;
+        if (slideWidth) track.scrollTo({ left: activeIdx * slideWidth, behavior: 'auto' });
+      }, { passive: true });
+    })();
+
     // ===== 5. AUTO-MOVING CIRCULAR CAROUSEL GALLERY (BEND = 3 ARC + PURE LARGER PHOTOGRAPHS) =====
     const galleryItems = [
-      { file: 'work_1_md-DT05Q56C.jpg', alt: 'Global Entrepreneurship Summit evening amphitheater keynote at IIT Kharagpur', w: 4000, h: 3000 },
-      { file: 'work_2_md-DJ9TZPw4.jpg', alt: 'Startup founder pitching session to jury panel', w: 1920, h: 1278 },
-      { file: 'work_3_md-AgNFOjw6.jpg', alt: 'Fireside chat on stage during Global Entrepreneurship Summit', w: 1920, h: 1440 },
-      { file: 'work_4_full-D48PtG3O.jpg', alt: 'Empresario mentorship and pitch room discussion', w: 1920, h: 1278 },
-      { file: 'work_5_md-DTM-utum.jpg', alt: 'Student entrepreneur presenting startup solution to panelists', w: 1920, h: 1278 },
-      { file: 'work_6_md-DsmfKfjs.jpg', alt: 'Founders and judges attending summit networking session', w: 1920, h: 1279 },
-      { file: 'work_7_a_md-CQyh96oU.jpg', alt: 'Winning startup teams holding Empresario award checks', w: 1920, h: 1279 },
-      { file: 'work_8_md-DNZ34xPc.jpg', alt: 'Local Startups Meet pitching showcase', w: 1920, h: 1080 },
-      { file: 'work_9_a_md-COQfNM1A.jpg', alt: 'Guest speaker fireside conversation at IIT Kharagpur', w: 1920, h: 1279 }
+      { file: 'gallery/20250207_180651.jpg', alt: 'Global Entrepreneurship Summit 2025 evening session at IIT Kharagpur', w: 1920, h: 1440 },
+      { file: 'gallery/20250208_190733.jpg', alt: 'Global Entrepreneurship Summit night auditorium gathering at IIT Kharagpur', w: 1920, h: 1081 },
+      { file: 'gallery/20250209_140649.jpg', alt: 'Global Entrepreneurship Summit afternoon showcase and campus interaction', w: 1920, h: 1081 },
+      { file: 'gallery/Copy_of_IMG_20260131_122211.jpg', alt: 'Panel discussion on stage at Global Entrepreneurship Summit 2026, IIT Kharagpur', w: 1440, h: 1920 },
+      { file: 'gallery/Copy_of_IMG_4913.jpg', alt: 'Startup founder pitching live to jury panel at GES 2026', w: 1440, h: 1920 },
+      { file: 'gallery/IMG20260201210136.jpg', alt: 'Evening keynote and community gathering at Global Entrepreneurship Summit 2026', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_20250208_150938.jpg', alt: 'Founders and attendees collaborating during GES sessions', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_20260131_184034.jpg', alt: 'Packed amphitheater audience at Global Entrepreneurship Summit 2026', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_2058.jpg', alt: 'Summit workshop and networking session at IIT Kharagpur', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_2080.jpg', alt: 'Global Entrepreneurship Summit stage and participant engagement', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_4074.jpg', alt: 'Speaker address and fireside panel on main auditorium stage at GES 2026', w: 1920, h: 1440 },
+      { file: 'gallery/IMG_8782.jpg', alt: 'Global Entrepreneurship Summit 2026 campus event highlight', w: 1920, h: 1440 },
+      { file: 'gallery/motion_photo_8453490648313456959.jpg', alt: 'Entrepreneurship Cell campus summit snapshot at IIT Kharagpur', w: 1600, h: 1200 },
+      { file: 'gallery/work_1_md-DT05Q56C.jpg', alt: 'Global Entrepreneurship Summit evening amphitheater keynote at IIT Kharagpur', w: 1920, h: 1440 }
     ];
 
     const lightbox = document.getElementById('lightbox');

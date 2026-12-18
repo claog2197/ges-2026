@@ -193,6 +193,17 @@
       justify-content: center;
       padding: max(0.75rem, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 0.45rem max(var(--gutter), env(safe-area-inset-left));
       pointer-events: none;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+      will-change: transform, opacity;
+    }
+
+    .top-nav-wrap.is-nav-hidden {
+      transform: translateY(calc(-100% - 18px));
+      opacity: 0;
+    }
+
+    .top-nav-wrap.is-nav-hidden .site-header {
+      pointer-events: none;
     }
 
     .site-header {
@@ -239,12 +250,16 @@
     }
 
     .main-nav {
+      position: relative;
+      isolation: isolate;
       display: flex;
       align-items: center;
       gap: 0.25rem;
     }
 
     .main-nav a {
+      position: relative;
+      z-index: 1;
       padding: 0.5rem 0.9rem;
       border-radius: 999px;
       font-size: 0.75rem;
@@ -257,6 +272,39 @@
     }
 
     .main-nav a:hover { color: var(--ink); background: rgba(224, 90, 71, 0.14); }
+    .main-nav a.is-active { color: var(--ink); }
+
+    .main-nav__pill-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      pointer-events: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #160806;
+      clip-path: inset(0 100% 0 0 round 999px);
+      transition: clip-path 380ms cubic-bezier(0.23, 0.78, 0.18, 1);
+      will-change: clip-path;
+    }
+
+    [data-theme="light"] .main-nav__pill-overlay {
+      background: linear-gradient(135deg, #825A12 0%, #61420B 100%);
+      color: #FFFFFF;
+    }
+
+    .main-nav__pill-clone {
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: inherit;
+      white-space: nowrap;
+    }
 
     .header-actions {
       display: flex;
@@ -308,30 +356,21 @@
       box-shadow: 0 5px 14px rgba(97, 66, 11, 0.14), inset 0 1px 0 #FFFFFF;
     }
 
-    .theme-toggle-btn svg {
-      position: absolute;
+    .toggle-icon {
       width: 17px;
       height: 17px;
       display: block;
-      transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .theme-icon-sun { opacity: 0; transform: scale(0.45) rotate(-45deg); color: #825A12; }
-    .theme-icon-moon { opacity: 1; transform: scale(1) rotate(0deg); color: #FFF0EB; }
-    [data-theme="light"] .theme-icon-sun { opacity: 1; transform: scale(1) rotate(0deg); }
-    [data-theme="light"] .theme-icon-moon { opacity: 0; transform: scale(0.45) rotate(45deg); }
+    [data-theme="light"] .toggle-icon { transform: rotate(180deg); }
 
-    .theme-toggle-stars { position: absolute; inset: 0; pointer-events: none; transition: opacity 240ms ease; }
-    .theme-toggle-star { position: absolute; border-radius: 50%; background: #FFA896; animation: ios-star-twinkle 2.4s ease-in-out infinite; }
-    .theme-toggle-star--1 { width: 2px; height: 2px; top: 6px; left: 8px; animation-delay: 0s; }
-    .theme-toggle-star--2 { width: 1.6px; height: 1.6px; top: 8px; right: 7px; animation-delay: 0.7s; }
-    .theme-toggle-star--3 { width: 1.6px; height: 1.6px; bottom: 7px; left: 9px; animation-delay: 1.4s; }
-    .theme-toggle-star--4 { width: 1.8px; height: 1.8px; bottom: 6px; right: 8px; animation-delay: 0.4s; }
-    [data-theme="light"] .theme-toggle-stars { opacity: 0; transform: scale(0.5); }
-
-    @keyframes ios-star-twinkle {
-      0%, 100% { opacity: 0.28; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.15); }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
     }
+    ::view-transition-new(root) { z-index: 9999; }
+    ::view-transition-old(root) { z-index: 1; }
 
     .header-index {
       display: inline-flex;
@@ -1173,6 +1212,7 @@
         gap: 0.25rem;
       }
       .main-nav.open { display: flex; }
+      .main-nav__pill-overlay { display: none; }
       .menu-toggle { display: inline-flex; }
       .header-index { display: none; }
       .section-heading,
@@ -1189,7 +1229,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .ticker-track { animation: none; }
-      .flip-inner { transition: none; }
+      .flip-inner, .top-nav-wrap, .main-nav__pill-overlay, .toggle-icon { transition: none !important; }
     }
   </style>
 </head>
@@ -1203,21 +1243,17 @@
       </a>
 
       <nav class="main-nav" aria-label="Archive Navigation">
-        <a href="#home">Home</a>
+        <a href="#home" class="is-active">Home</a>
         <a href="#editions">Editions</a>
         <a href="#memories">Memories</a>
       </nav>
 
       <div class="header-actions">
         <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle Light / Dark theme">
-          <span class="theme-toggle-stars" aria-hidden="true">
-            <span class="theme-toggle-star theme-toggle-star--1"></span>
-            <span class="theme-toggle-star theme-toggle-star--2"></span>
-            <span class="theme-toggle-star theme-toggle-star--3"></span>
-            <span class="theme-toggle-star theme-toggle-star--4"></span>
-          </span>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/><path d="M12 2.2v2M12 19.8v2M5.07 5.07l1.42 1.42M17.51 17.51l1.42 1.42M2.2 12h2M19.8 12h2M5.07 18.93l1.42-1.42M17.51 6.49l1.42-1.42"/></svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg>
+          <svg class="toggle-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 3A9 9 0 0 1 12 21V3Z" fill="currentColor"/>
+          </svg>
         </button>
         <a class="header-home" href="index.html">&#8592; Main Site</a>
         <a class="header-index" href="#editions">Explore Archive <span>&#8599;</span></a>
@@ -1303,7 +1339,7 @@
       </div>
 
       <div class="archive-toolbar">
-        <span id="edition-count">4 EDITIONS</span>
+        <span id="edition-count">3 EDITIONS</span>
         <div class="archive-controls">
           <input type="search" id="edition-search" placeholder="Search by year..." aria-label="Search editions">
           <span class="search-symbol" aria-hidden="true">&#8981;</span>
@@ -1425,7 +1461,7 @@
         edition: "20TH EDITION",
         theme: "20 Years of E-Cell: Building an Enterprising India",
         date: "IIT Kharagpur Campus · Milestone Edition",
-        cover: "assets/work_1_md-DT05Q56C.jpg",
+        cover: "assets/gallery/IMG_4074.jpg",
         description:
           "Marking two decades since Entrepreneurship Cell was founded at IIT Kharagpur in 2006, the landmark 20th Global Entrepreneurship Summit united 20 years of founders, alumni operators, venture funds, and campus innovators—backed by KGP Forge, Million At Stake, and Empresario.",
         highlights: [
@@ -1434,6 +1470,7 @@
           { title: "Two Decades of Impact", description: "Honoring over 2 Lakh students reached, 2,000+ startups supported, and 250+ active mentors nationwide." }
         ],
         photos: [
+          { src: "assets/gallery/IMG_4074.jpg", alt: "Global Entrepreneurship Summit 2026 auditorium keynote stage at IIT Kharagpur" },
           { src: "assets/work_1_md-DT05Q56C.jpg", alt: "GES 20th Edition amphitheater evening keynote" },
           { src: "assets/work_4_full-D48PtG3O.jpg", alt: "Startup acceleration mentorship and discussion" },
           { src: "assets/work_7_a_md-CQyh96oU.jpg", alt: "Student founders recognized at the 20th GES milestone" }
@@ -1448,7 +1485,7 @@
         edition: "19TH EDITION",
         theme: "Two decades of builders, founders & frontier innovation",
         date: "IIT Kharagpur Campus",
-        cover: "assets/work_7_a_md-CQyh96oU.jpg",
+        cover: "assets/archive/Copy_of_1739252870722.jpg",
         description:
           "The 2025 Global Entrepreneurship Summit convened student founders, unicorn builders, venture capital funds, and campus innovators across keynotes, pitch stages, and fireside dialogues.",
         highlights: [
@@ -1457,6 +1494,7 @@
           { title: "Achievements", description: "Record student founder participation across Empresario and Million At Stake." }
         ],
         photos: [
+          { src: "assets/archive/Copy_of_1739252870722.jpg", alt: "Global Entrepreneurship Summit 2025 showcase and team at IIT Kharagpur" },
           { src: "assets/work_1_md-DT05Q56C.jpg", alt: "GES amphitheater evening keynote" },
           { src: "assets/work_2_md-DJ9TZPw4.jpg", alt: "Founder pitching session to jury panel" },
           { src: "assets/work_7_a_md-CQyh96oU.jpg", alt: "Winning startup teams at IIT Kharagpur" }
@@ -1487,28 +1525,6 @@
         resources: [
           { title: "Entrepreneurship Awareness Drive (EAD)", url: "https://ead.ecell-iitkgp.org/" },
           { title: "Million At Stake Pitch Track", url: "https://launchpad.iitkgp.ac.in/" }
-        ]
-      },
-      {
-        year: "2023",
-        edition: "17TH EDITION",
-        theme: "Realm of Renaissance: Empowering the next wave of founders",
-        date: "IIT Kharagpur Campus",
-        cover: "assets/work_5_md-DTM-utum.jpg",
-        description:
-          "Returning to full-capacity campus energy at IIT Kharagpur, GES 2023 hosted inspiring keynotes, startup expos, and hands-on pitch competitions.",
-        highlights: [
-          { title: "Summit Highlights", description: "Full-scale in-person campus summit uniting founders across India." },
-          { title: "Speakers & Sessions", description: "Honest founder lessons on scaling sustainably and hiring early teams." },
-          { title: "Achievements", description: "Expanded alumni-mentor support and venture incubation pipelines." }
-        ],
-        photos: [
-          { src: "assets/work_5_md-DTM-utum.jpg", alt: "Student entrepreneur presenting to panelists" },
-          { src: "assets/work_6_md-DsmfKfjs.jpg", alt: "Founders and judges networking" },
-          { src: "assets/work_9_a_md-COQfNM1A.jpg", alt: "Guest speaker fireside conversation" }
-        ],
-        resources: [
-          { title: "Return to E-Cell IIT Kharagpur Main Site", url: "index.html" }
         ]
       }
     ];
@@ -1590,18 +1606,98 @@
       if (card) card.classList.toggle("is-flipped");
     });
 
+    const topNavWrap = document.querySelector(".top-nav-wrap");
     const menuToggle = document.getElementById("menu-toggle");
     const mainNav = document.querySelector(".main-nav");
+    const mainNavLinks = Array.from(mainNav.querySelectorAll("a[href^='#']"));
+
+    const pillOverlay = document.createElement("div");
+    pillOverlay.className = "main-nav__pill-overlay";
+    pillOverlay.setAttribute("aria-hidden", "true");
+    mainNavLinks.forEach((link) => {
+      const clone = document.createElement("span");
+      clone.className = "main-nav__pill-clone";
+      clone.textContent = link.textContent;
+      pillOverlay.appendChild(clone);
+    });
+    mainNav.appendChild(pillOverlay);
+
+    function syncArchivePill(activeLink) {
+      const trackW = mainNav.clientWidth;
+      if (!trackW || !activeLink) return;
+      const left = activeLink.offsetLeft;
+      const right = Math.max(0, trackW - (left + activeLink.offsetWidth));
+      pillOverlay.style.clipPath = `inset(0px ${right.toFixed(1)}px 0px ${left.toFixed(1)}px round 999px)`;
+    }
+
+    let manualNavTarget = null;
+    let manualNavTimer = 0;
+
     menuToggle.addEventListener("click", () => {
       const open = mainNav.classList.toggle("open");
       menuToggle.setAttribute("aria-expanded", String(open));
+      if (open && topNavWrap) topNavWrap.classList.remove("is-nav-hidden");
     });
-    mainNav.querySelectorAll("a").forEach(link => {
+    mainNavLinks.forEach(link => {
       link.addEventListener("click", () => {
+        manualNavTarget = link.getAttribute("href").slice(1);
+        window.clearTimeout(manualNavTimer);
+        manualNavTimer = window.setTimeout(() => { manualNavTarget = null; }, 900);
+        mainNavLinks.forEach(l => l.classList.toggle("is-active", l === link));
+        syncArchivePill(link);
         mainNav.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
       });
     });
+
+    let lastScrollY = window.scrollY;
+    let scrollTick = false;
+    function updateArchiveNav() {
+      scrollTick = false;
+      const curY = window.scrollY;
+      const deltaY = curY - lastScrollY;
+      if (topNavWrap && !mainNav.classList.contains("open")) {
+        if (curY <= 48) topNavWrap.classList.remove("is-nav-hidden");
+        else if (deltaY > 6 && curY > 96) topNavWrap.classList.add("is-nav-hidden");
+        else if (deltaY < -4) topNavWrap.classList.remove("is-nav-hidden");
+      }
+      lastScrollY = curY;
+
+      const sections = ["home", "editions", "memories"];
+      let activeId = "home";
+      if (curY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        activeId = "memories";
+      } else {
+        const probe = curY + window.innerHeight * 0.4;
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= probe) activeId = id;
+        }
+      }
+      const targetId = manualNavTarget || activeId;
+      let activeLink = mainNavLinks[0];
+      mainNavLinks.forEach(link => {
+        const match = link.getAttribute("href").slice(1) === targetId;
+        link.classList.toggle("is-active", match);
+        if (match) activeLink = link;
+      });
+      syncArchivePill(activeLink);
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateArchiveNav); }
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      const cur = mainNav.querySelector("a.is-active");
+      if (cur) syncArchivePill(cur);
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const cur = mainNav.querySelector("a.is-active");
+        if (cur) syncArchivePill(cur);
+      });
+    }
+    updateArchiveNav();
 
     function renderEditionPage() {
       const params = new URLSearchParams(window.location.search);
@@ -1670,10 +1766,120 @@
     renderEditionPage();
 
     (function initThemeToggle() {
+      const root = document.documentElement;
       const btn = document.getElementById("themeToggle");
       if (!btn) return;
+      const reducedMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+      function buildWavyInkKeyframes(ox, oy, maxR) {
+        const steps = 56;
+        const ptsCount = 96;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        // 14 ink splinters scattered across the viewport
+        const splinters = [
+          { x: vw * 0.72, y: vh * 0.22, len: 42, wid: 11, rot: -0.55, at: 0.16 },
+          { x: vw * 0.56, y: vh * 0.16, len: 30, wid: 8,  rot: -0.95, at: 0.22 },
+          { x: vw * 0.84, y: vh * 0.42, len: 48, wid: 12, rot:  0.42, at: 0.20 },
+          { x: vw * 0.64, y: vh * 0.38, len: 34, wid: 9,  rot:  0.78, at: 0.28 },
+          { x: vw * 0.44, y: vh * 0.28, len: 38, wid: 10, rot: -0.35, at: 0.32 },
+          { x: vw * 0.78, y: vh * 0.66, len: 44, wid: 12, rot:  0.88, at: 0.34 },
+          { x: vw * 0.50, y: vh * 0.54, len: 36, wid: 10, rot:  0.45, at: 0.38 },
+          { x: vw * 0.30, y: vh * 0.20, len: 40, wid: 10, rot: -0.62, at: 0.42 },
+          { x: vw * 0.35, y: vh * 0.48, len: 46, wid: 12, rot:  0.25, at: 0.45 },
+          { x: vw * 0.62, y: vh * 0.82, len: 42, wid: 11, rot:  1.15, at: 0.48 },
+          { x: vw * 0.22, y: vh * 0.68, len: 50, wid: 13, rot:  0.65, at: 0.52 },
+          { x: vw * 0.14, y: vh * 0.36, len: 36, wid: 9,  rot: -0.22, at: 0.56 },
+          { x: vw * 0.42, y: vh * 0.84, len: 44, wid: 11, rot:  0.92, at: 0.58 },
+          { x: vw * 0.12, y: vh * 0.86, len: 48, wid: 12, rot:  0.55, at: 0.62 }
+        ].map((sp) => {
+          let ang = Math.atan2(sp.y - oy, sp.x - ox);
+          if (ang < 0) ang += Math.PI * 2;
+          return { ...sp, ang, idx: Math.round((ang / (Math.PI * 2)) * ptsCount) % ptsCount };
+        });
+
+        const byIdx = new Map();
+        splinters.forEach((sp) => {
+          if (!byIdx.has(sp.idx)) byIdx.set(sp.idx, []);
+          byIdx.get(sp.idx).push(sp);
+        });
+
+        const driftX = (vw * 0.46 - ox) * 0.22;
+        const driftY = (vh * 0.52 - oy) * 0.22;
+        const keyframes = [];
+
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          // Single smooth S-curve (gentle start, fluid sweep, soft settle)
+          const p = t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const waveAmp = Math.sin(Math.PI * Math.pow(t, 0.78));
+          const cx = ox + driftX * p;
+          const cy = oy + driftY * p;
+          const baseR = t >= 0.99 ? maxR * 1.65 : maxR * 1.18 * p;
+          const pts = [];
+
+          for (let i = 0; i < ptsCount; i++) {
+            const a = (i / ptsCount) * Math.PI * 2;
+            const wave = 1 + waveAmp * (
+              0.26 * Math.sin(3 * a + t * 3.1 + 0.4) +
+              0.17 * Math.cos(5 * a - t * 2.2) +
+              0.10 * Math.sin(8 * a + t * 3.8 + 1.2) +
+              0.055 * Math.cos(13 * a - 0.7)
+            );
+            const r = Math.max(2, baseR * wave);
+            const wx = cx + Math.cos(a) * r;
+            const wy = cy + Math.sin(a) * r;
+            pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+
+            const list = byIdx.get(i);
+            if (list) {
+              list.forEach((sp) => {
+                const distFromWave = Math.hypot(sp.x - cx, sp.y - cy) - r;
+                const localProg = Math.max(0, Math.min(1, (t - sp.at) / 0.22));
+                const fadeOut = distFromWave < 8 ? Math.max(0, (distFromWave + 28) / 36) : 1;
+                const scale = t >= 0.96 ? 0 : Math.sin(localProg * Math.PI * 0.5) * fadeOut;
+
+                if (scale > 0.04) {
+                  const L = sp.len * scale;
+                  const W = sp.wid * scale;
+                  const cosR = Math.cos(sp.rot);
+                  const sinR = Math.sin(sp.rot);
+                  // Elongated jagged ink splinter (8 vertices) + hairline bridge
+                  const shape = [
+                    [ L * 1.15,  0],
+                    [ L * 0.35,  W * 0.72],
+                    [-L * 0.25,  W * 0.95],
+                    [-L * 0.85,  W * 0.28],
+                    [-L * 1.05, -W * 0.12],
+                    [-L * 0.55, -W * 0.82],
+                    [ L * 0.15, -W * 0.65],
+                    [ L * 0.68, -W * 0.22]
+                  ];
+                  const firstX = sp.x + shape[0][0] * cosR - shape[0][1] * sinR;
+                  const firstY = sp.y + shape[0][0] * sinR + shape[0][1] * cosR;
+                  shape.forEach(([lx, ly]) => {
+                    const px = sp.x + lx * cosR - ly * sinR;
+                    const py = sp.y + lx * sinR + ly * cosR;
+                    pts.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+                  });
+                  pts.push(`${firstX.toFixed(1)}px ${firstY.toFixed(1)}px`);
+                  pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+                } else {
+                  for (let z = 0; z < 10; z++) pts.push(`${wx.toFixed(1)}px ${wy.toFixed(1)}px`);
+                }
+              });
+            }
+          }
+
+          keyframes.push({ clipPath: `polygon(${pts.join(",")})` });
+        }
+        return keyframes;
+      }
+
       const syncTheme = (theme, persist) => {
-        document.documentElement.setAttribute("data-theme", theme);
+        root.setAttribute("data-theme", theme);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "light" ? "#FCFBF7" : "#0E0A0A");
         const nextLabel = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
@@ -1683,11 +1889,34 @@
           try { localStorage.setItem("ecell-theme", theme); } catch (e) {}
         }
       };
-      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const cur = root.getAttribute("data-theme") || "dark";
       syncTheme(cur, false);
       btn.addEventListener("click", () => {
-        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-        syncTheme(next, true);
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        if (!document.startViewTransition || (reducedMq && reducedMq.matches)) {
+          syncTheme(next, true);
+          return;
+        }
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        const transition = document.startViewTransition(() => {
+          syncTheme(next, true);
+        });
+        transition.ready.then(() => {
+          root.animate(
+            buildWavyInkKeyframes(x, y, endRadius),
+            {
+              duration: 1080,
+              easing: "linear",
+              pseudoElement: "::view-transition-new(root)"
+            }
+          );
+        }).catch(() => {});
       });
       if (window.matchMedia) {
         const mq = window.matchMedia("(prefers-color-scheme: light)");
